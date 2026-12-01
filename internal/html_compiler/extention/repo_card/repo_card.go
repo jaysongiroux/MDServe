@@ -1,5 +1,5 @@
 // Package repocard provides a Goldmark extension for GitHub repository cards
-// Supports displaying repository information using gh-card.dev
+// Renders repository links as self-contained HTML cards.
 //
 // Notation:
 // :::repo
@@ -8,6 +8,7 @@
 package repocard
 
 import (
+	"fmt"
 	"regexp"
 	"strings"
 
@@ -156,28 +157,20 @@ func (r *RepoCardHTMLRenderer) renderRepoCard(
 		logger.Fatal("Invalid repo card format: %s/%s", repoCard.Owner, repoCard.Repo)
 	}
 
-	cardURL := "https://gh-card.dev/repos/" + repoCard.Owner + "/" + repoCard.Repo + ".svg"
-	repoURL := "https://github.com/" + repoCard.Owner + "/" + repoCard.Repo
+	repoPath := repoCard.Owner + "/" + repoCard.Repo
 
-	_, _ = w.WriteString(`<div class="repo-card" style="margin: 20px 0; max-width: 500px;">`)
-	_, _ = w.WriteString(`<a href="`)
-	_, _ = w.WriteString(repoURL)
-	_, _ = w.WriteString(
-		`" target="_blank" rel="noopener noreferrer" style="text-decoration: none;">`,
-	)
-	_, _ = w.WriteString(`<img src="`)
-	_, _ = w.WriteString(cardURL)
-	_, _ = w.WriteString(`" alt="`)
-	_, _ = w.WriteString(repoCard.Owner)
-	_, _ = w.WriteString(`/`)
-	_, _ = w.WriteString(repoCard.Repo)
-	_, _ = w.WriteString(
-		`" style="max-width: 100%; height: auto; border-radius: 6px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">`,
-	)
-	_, _ = w.WriteString(`</a>`)
-	_, _ = w.WriteString(`</div>`)
-
-	return gast.WalkContinue, nil
+	// Keep the styles with the card so sites that supply their own CSS render it too.
+	_, err := fmt.Fprintf(w, `<div class="repo-card" style="margin: 20px 0; max-width: 500px;">
+<a href="https://github.com/%s" target="_blank" rel="noopener noreferrer"
+   style="display: block; padding: 12px 16px; border: 1px solid #d0d7de; border-radius: 6px;
+          background: #fff; color: #0969da; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+          overflow-wrap: anywhere; text-decoration: none;">
+<span style="display: block; color: #57606a; font-size: 0.875em;">GitHub</span>
+<span style="font-weight: 600; text-decoration: underline;">%s</span>
+</a>
+</div>
+`, repoPath, repoPath)
+	return gast.WalkContinue, err
 }
 
 type repoCardExtension struct{}
