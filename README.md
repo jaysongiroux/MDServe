@@ -287,12 +287,12 @@ Captions are center-aligned italic paragraphs that allow users to caption the bl
 ^^this is also a caption^^
 ```
 
-### Github repo
-Repo blocks allow you to utilize [gh-cards](https://gh-card.dev) to create repo images in markdown
+### GitHub repo
+Repo blocks render a GitHub repository link as a card. The card uses the repository name from Markdown and renders without fetching a remote image or repository metadata.
 
 **Notation:**
 ```
-::: repo
+:::repo
 username/repo
 :::
 ```
